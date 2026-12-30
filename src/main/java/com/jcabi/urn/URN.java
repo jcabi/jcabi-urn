@@ -305,11 +305,13 @@ public final class URN implements Comparable<URN>, Serializable {
         }
         final Map<String, String> params = this.params();
         params.put(name, value.toString());
+        final String text = this.toString();
         return URN.create(
             String.format(
-                "%s%s",
-                StringUtils.split(this.toString(), '?')[0],
-                URN.enmap(params)
+                "%s%s%s",
+                StringUtils.substringBefore(Strings.CS.removeEnd(text, "*"), '?'),
+                URN.enmap(params),
+                text.endsWith("*") ? "*" : ""
             )
         );
     }

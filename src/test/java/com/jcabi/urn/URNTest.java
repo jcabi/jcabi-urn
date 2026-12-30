@@ -51,6 +51,67 @@ final class URNTest {
     }
 
     /**
+     * The first parameter is inserted before a terminal wildcard.
+     */
+    @Test
+    void addsFirstParameterBeforeWildcard() {
+        MatcherAssert.assertThat(
+            "should keep the wildcard after the first parameter",
+            URN.create("urn:test:payload*").param("a", "b").toString(),
+            Matchers.equalTo("urn:test:payload?a=b*")
+        );
+    }
+
+    /**
+     * Updating a parameter must retain the wildcard and unrelated parameters.
+     */
+    @Test
+    void overwritesParameterAndPreservesWildcard() {
+        MatcherAssert.assertThat(
+            "should keep the wildcard after reordered parameters",
+            URN.create("urn:test:payload?other=one&a=b*").param("a", "c").toString(),
+            Matchers.equalTo("urn:test:payload?a=c&other=one*")
+        );
+    }
+
+    /**
+     * A literal wildcard and encoded asterisks remain distinct.
+     */
+    @Test
+    void preservesEncodedAsterisksAndWildcard() {
+        MatcherAssert.assertThat(
+            "should keep both encoded asterisks and the terminal wildcard",
+            URN.create("urn:test:payload%2A?flag&other=abc%2A*")
+                .param("a", "*").toString(),
+            Matchers.equalTo("urn:test:payload%2A?a=%2A&flag&other=abc%2A*")
+        );
+    }
+
+    /**
+     * Without a literal terminal wildcard, none is added.
+     */
+    @Test
+    void doesNotTurnEncodedAsteriskIntoWildcard() {
+        MatcherAssert.assertThat(
+            "should keep an encoded asterisk without introducing a wildcard",
+            URN.create("urn:test:payload%2A").param("a", "*").toString(),
+            Matchers.equalTo("urn:test:payload%2A?a=%2A")
+        );
+    }
+
+    /**
+     * An empty namespace-specific string can also end in a wildcard.
+     */
+    @Test
+    void addsParameterToEmptyNssBeforeWildcard() {
+        MatcherAssert.assertThat(
+            "should keep an empty NSS and a terminal wildcard",
+            URN.create("urn:test:*").param("flag", "").toString(),
+            Matchers.equalTo("urn:test:?flag*")
+        );
+    }
+
+    /**
      * URN can be instantiated from plain text and provides correct NID.
      *
      * @throws Exception If there is some problem inside
